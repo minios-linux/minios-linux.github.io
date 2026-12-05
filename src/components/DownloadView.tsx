@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useContent } from '@/hooks/use-local-data';
-import { MessageCircle, Bug, Star, ArrowRight } from 'lucide-react';
+import { MessageCircle, Bug, Star, ArrowRight, ArrowUpRight, HardDriveDownload } from 'lucide-react';
 
 interface DownloadViewProps {
   downloadUrl: string;
@@ -32,6 +32,14 @@ const DownloadView: React.FC<DownloadViewProps> = ({ downloadUrl }) => {
               {' '}
               {t('if it does not.')}
             </p>
+            <a className="download-mirror" href="https://sourceforge.net/projects/minios-linux/" target="_blank" rel="noreferrer">
+              <span className="download-mirror-icon"><HardDriveDownload size={21} aria-hidden="true" /></span>
+              <span className="download-mirror-copy">
+                <small>{t('Trouble downloading?')}</small>
+                <strong>{t('SourceForge mirror')}</strong>
+              </span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
           </div>
           
           {/* Help section */}
