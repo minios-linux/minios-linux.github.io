@@ -7,52 +7,76 @@ import type { Feature } from '@/lib/types';
 // Default features for fallback
 const defaultFeatures: Feature[] = [
   {
-    id: 'live-boot',
-    icon: 'Rocket',
-    title: 'Live Boot System',
-    description: 'Works on virtually any x86-64 computer. Your OS travels with you.',
-    bulletPoints: ['UEFI & Legacy BIOS support', 'Wide hardware compatibility', 'No installation required'],
-    order: 0
+    "id": "usb-boot",
+    "icon": "Usb",
+    "title": "MiniOS straight from USB",
+    "description": "Start MiniOS from a USB stick to see how it runs on your computer. Your usual system stays on the disk, and there’s nothing to install.",
+    "bulletPoints": [
+      "No installation required",
+      "BIOS and UEFI support",
+      "x32 and x64 editions of Standard and Flux"
+    ],
+    "order": 0
   },
   {
-    id: 'ram-boot',
-    icon: 'Gauge',
-    title: 'Lightning Fast RAM Boot',
-    description: 'Runs entirely from RAM for blazing-fast performance. No disk bottlenecks, instant application launches.',
-    bulletPoints: ['Zero boot delays after loading', 'Instant application response', 'No HDD/SSD wear during use'],
-    order: 1
+    "id": "persistence",
+    "icon": "Save",
+    "title": "Another computer, the same desktop",
+    "description": "Save your session on the USB stick. When you start MiniOS on another compatible computer, you’ll find your files, apps and settings where you left them.",
+    "bulletPoints": [
+      "Saved files, apps and settings",
+      "Separate work and personal sessions",
+      "Optional password protection"
+    ],
+    "order": 1
   },
   {
-    id: 'persistence',
-    icon: 'Usb',
-    title: 'USB Persistence',
-    description: 'Your personal portable OS. Everything saves automatically to your USB drive.',
-    bulletPoints: ['Files & documents persist', 'WiFi & network settings saved', 'Installed apps stay with you'],
-    order: 2
+    "id": "ram-boot",
+    "icon": "MemoryStick",
+    "title": "MiniOS in memory",
+    "description": "After startup, MiniOS reads system files from memory instead of the USB stick. On a slow stick, apps can open faster the first time. Once the stick is no longer in use and has been unmounted, you can unplug it and keep working.",
+    "bulletPoints": [
+      "System files copied into memory at startup",
+      "Optional in-memory copy of your saved session",
+      "Changes can be saved separately"
+    ],
+    "order": 2
   },
   {
-    id: 'debian',
-    icon: 'Server',
-    title: 'Debian Foundation',
-    description: 'Built on Debian Stable foundation. Enterprise reliability meets desktop usability.',
-    bulletPoints: ['70,000+ packages available', 'Regular security updates', 'Battle-tested stability'],
-    order: 3
+    "id": "modular",
+    "icon": "PackageOpen",
+    "title": "Your choice of apps",
+    "description": "Choose a program in MiniOS Store and install it right away. You can also save it as a module, a separate file you can load when you need the program.",
+    "bulletPoints": [
+      "App catalog with screenshots",
+      "Optional modules for the next boot",
+      "Disabled modules stay on disk"
+    ],
+    "order": 3
   },
   {
-    id: 'xfce',
-    icon: 'Monitor',
-    title: 'Xfce Desktop',
-    description: 'Modern, beautiful Xfce desktop that\'s both elegant and efficient.',
-    bulletPoints: ['Customizable themes', 'Smooth animations', 'Low resource usage'],
-    order: 4
+    "id": "image-builder",
+    "icon": "Disc3",
+    "title": "Your own MiniOS build",
+    "description": "Image Builder puts your chosen tools into a bootable ISO. You can write it to another USB stick or share your setup with someone else.",
+    "bulletPoints": [
+      "Bootable ISO image",
+      "Custom selection of programs",
+      "Configurable boot menu"
+    ],
+    "order": 4
   },
   {
-    id: 'modular',
-    icon: 'PackageOpen',
-    title: 'Modular Architecture',
-    description: 'Extend system with SquashFS modules. Load only what you need, keep it lightweight and flexible.',
-    bulletPoints: ['SquashFS .sb modules', 'Add software on demand', 'Create custom modules'],
-    order: 5
+    "id": "installation",
+    "icon": "HardDrive",
+    "title": "MiniOS on your computer’s drive",
+    "description": "If you use MiniOS every day on the same computer, you can install it on the disk. It will start without the USB stick.",
+    "bulletPoints": [
+      "Classic or modular installation",
+      "Saved sessions in modular mode",
+      "Modular installation on a compatible partition without formatting"
+    ],
+    "order": 5
   }
 ];
 

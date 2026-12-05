@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -9,8 +9,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { useBlogPosts, useBlogAdmin } from '@/hooks/use-blog';
 import { useTranslation } from '@/contexts/LanguageContext';
-import { MarkdownEditor } from './MarkdownEditor';
 import type { BlogPost } from '@/lib/types';
+
+const MarkdownEditor = lazy(() => import('./MarkdownEditor').then(m => ({ default: m.MarkdownEditor })));
 
 export function BlogManager() {
   const { t } = useTranslation();
@@ -328,6 +329,7 @@ export function BlogManager() {
             <DialogTitle>{editingPost ? t('Edit Post') : t('New Post')}</DialogTitle>
             <DialogDescription>{t('Create or edit a blog post')}</DialogDescription>
           </VisuallyHidden>
+          <Suspense fallback={<p role="status">{t('Loading...')}</p>}>
           <MarkdownEditor
             initialFrontmatter={editingPost ? {
               title: editingPost.title,
@@ -352,6 +354,7 @@ export function BlogManager() {
             }}
             onPreviewChange={setIsPreviewMode}
           />
+          </Suspense>
         </DialogContent>
       </Dialog>
         </motion.div>

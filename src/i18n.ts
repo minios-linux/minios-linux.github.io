@@ -12,6 +12,7 @@ export interface LanguageMeta {
   name: string;
   flag: string;
 }
+declare const __BUILT_LANGUAGES__: LanguageMeta[] | null;
 
 // Fetch available languages with metadata dynamically
 // In dev: /api/languages (Vite plugin scans folder and reads _meta from files)
@@ -49,7 +50,7 @@ export function getAvailableLanguages(): LanguageMeta[] {
 
 // Initialize i18n with dynamic language discovery
 export async function initI18n(): Promise<typeof i18n> {
-  languagesCache = await fetchLanguagesWithMeta();
+  languagesCache = __BUILT_LANGUAGES__ ?? await fetchLanguagesWithMeta();
   const supportedLngs = languagesCache.map(l => l.code);
 
   await i18n

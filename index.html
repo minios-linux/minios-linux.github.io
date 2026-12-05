@@ -18,12 +18,16 @@
     <meta name="theme-color" content="#38AEEB" />
 
     <title>MiniOS - Fast. Simple. Reliable.</title>
+    <!-- loader:start -->
     <style>
       html,body{margin:0;min-height:100%;background:#0f1115}
       #root{min-height:100vh}
       .app-loader{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at top,rgba(56,174,235,.18),transparent 45%),#0f1115;color:#f8fafc;z-index:9999}
       .app-loader__content{display:flex;flex-direction:column;align-items:center;gap:14px;font:500 14px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
       .app-loader__spinner{width:44px;height:44px;border:2px solid rgba(255,255,255,.14);border-top-color:#38aeeb;border-radius:999px;animation:app-loader-spin .9s linear infinite;box-shadow:0 0 24px rgba(56,174,235,.18)}
+      html.light-theme.js-app-loading,html.light-theme.js-app-loading body{background:#f8fafc}
+      html.light-theme .app-loader{background:radial-gradient(circle at top,rgba(56,174,235,.14),transparent 45%),#f8fafc;color:#0f172a}
+      html.light-theme .app-loader__spinner{border-color:rgba(15,23,42,.14);border-top-color:#087bad}
       html.js-app-loading .app-loader{display:flex}
       html.js-app-loading [data-seo-shell]{display:none!important}
       html.app-ready .app-loader{display:none}
@@ -32,9 +36,16 @@
     <script>
       (() => {
         const root = document.documentElement
+        let light = matchMedia('(prefers-color-scheme: light)').matches
+        try {
+          const saved = localStorage.getItem('theme')
+          if (saved === 'light' || saved === 'dark') light = saved === 'light'
+        } catch { /* Use the system theme when storage is unavailable. */ }
+        root.classList.toggle('light-theme', light)
         root.classList.add('js-app-loading')
       })()
     </script>
+    <!-- loader:end -->
   </head>
   <body>
     <div class="app-loader" aria-hidden="true">

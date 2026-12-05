@@ -6,7 +6,8 @@
     "logo": "/assets/svg/minios_icon.svg",
     "logoText": "MiniOS",
     "copyright": "2020-2026 MiniOS Linux",
-    "heroBadge": "Latest Release: 5.1.1"
+    "heroBadge": "Latest Release: 6.0.0",
+    "heroBadgeFire": true
   },
   "seo": {
     "title": "MiniOS - Fast. Simple. Reliable.",
@@ -21,7 +22,7 @@
     "yandexMetrikaId": "91951521",
     "googleAnalyticsId": "G-DW6V3D3DVZ",
     "structuredData": {
-      "softwareVersion": "5.1.1",
+      "softwareVersion": "6.0.0",
       "ratingValue": "8.9",
       "ratingCount": "32"
     },
@@ -59,11 +60,12 @@
       "tablet": 2,
       "mobile": 1
     },
-    "postsPerPage": 6
+    "postsPerPage": 6,
+    "newPostIndicatorDays": 7
   },
   "downloadPage": {
-    "version": "5.1.1",
-    "releaseVersion": "v5.1.1",
+    "version": "6.0.0",
+    "releaseVersion": "v6.0.0",
     "downloadUrlTemplate": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-xfce-{name_lower}-amd64-{version}.iso",
     "companion": {
       "title": "",
@@ -75,7 +77,7 @@
   "torrents": [
     {
       "id": "current",
-      "title": "MiniOS",
+      "title": "MiniOS 5.1.1",
       "size": "3.9 GB",
       "groups": [
         {
@@ -97,7 +99,7 @@
     },
     {
       "id": "collection",
-      "title": "Complete Collection",
+      "title": "Complete Collection (5.1)",
       "size": "17.9 GB",
       "groups": [
         {
@@ -278,16 +280,19 @@
   "editions": [
     {
       "id": "standard",
+      "showDownload32": true,
+      "downloadUrl32": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-xfce-standard-i386-{version}.iso",
       "name": "Standard",
       "version": "",
       "colorTheme": "#22d3ee",
       "description": "Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.",
       "heroDescription": "Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.",
       "downloadUrl": "",
-      "size": "812 MB",
+      "size": "814 MB",
+      "size32": "776 MB",
       "ram": "768 MB",
       "cpu": "1 GHz",
-      "requirements": "CPU x64",
+      "requirements": "CPU x32/x64",
       "order": 0,
       "features": [
         "Desktop environment",
@@ -305,23 +310,27 @@
         "/assets/img/standard_02.jpg",
         "/assets/img/standard_03.jpg",
         "/assets/img/standard_04.jpg",
-        "/assets/img/standard_05.jpg"
+        "/assets/img/standard_05.jpg",
+        "/assets/img/standard_06.jpg",
+        "/assets/img/standard_07.jpg"
       ],
       "heroImage": "/assets/img/standard_00.jpg",
       "showGallery": true,
-      "showTorrent": true,
+      "showTorrent": false,
       "showInHero": true,
+      "primaryButtonText": "Download ISO (x64)",
       "primaryButtonIcon": "Download"
     },
     {
       "id": "toolbox",
+      "showTorrent": false,
       "name": "Toolbox",
       "version": "",
       "colorTheme": "#f59e0b",
       "description": "System administration and diagnostic tools. Everything you need for professional IT work and system recovery.",
       "heroDescription": "System administration and diagnostic tools. Everything you need for professional IT work and system recovery.",
       "downloadUrl": "",
-      "size": "1.16 GB",
+      "size": "1.22 GB",
       "ram": "768 MB",
       "cpu": "1 GHz",
       "requirements": "CPU x64",
@@ -340,19 +349,21 @@
         "/assets/img/toolbox_00.jpg",
         "/assets/img/toolbox_01.jpg",
         "/assets/img/toolbox_02.jpg",
-        "/assets/img/toolbox_03.jpg"
+        "/assets/img/toolbox_03.jpg",
+        "/assets/img/toolbox_04.jpg"
       ],
       "heroImage": "/assets/img/toolbox_00.jpg"
     },
     {
       "id": "ultra",
+      "showTorrent": false,
       "name": "Ultra",
       "version": "",
       "colorTheme": "#a855f7",
       "description": "A full-featured desktop environment with a wide range of applications. Professional tools for creativity and development.",
       "heroDescription": "A full-featured desktop environment with a wide range of applications. Professional tools for creativity and development.",
       "downloadUrl": "",
-      "size": "1.69 GB",
+      "size": "1.79 GB",
       "ram": "768 MB",
       "cpu": "1 GHz",
       "requirements": "CPU x64",
@@ -372,21 +383,22 @@
         "/assets/img/ultra_01.jpg",
         "/assets/img/ultra_02.jpg",
         "/assets/img/ultra_03.jpg",
-        "/assets/img/ultra_04.jpg",
-        "/assets/img/ultra_05.jpg",
-        "/assets/img/ultra_06.jpg"
+        "/assets/img/ultra_04.jpg"
       ],
       "heroImage": ""
     },
     {
       "id": "flux",
+      "showDownload32": true,
+      "downloadUrl32": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-flux-minimum-i386-{version}.iso",
       "name": "Flux",
-      "version": "5.1.2",
+      "version": "",
       "colorTheme": "#34d399",
       "description": "Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.",
       "heroDescription": "Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.",
-      "downloadUrl": "",
-      "size": "500 MB",
+      "downloadUrl": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-flux-minimum-amd64-{version}.iso",
+      "size": "703 MB",
+      "size32": "672 MB",
       "ram": "512 MB",
       "cpu": "1 GHz",
       "requirements": "CPU x32/x64",
@@ -407,84 +419,84 @@
         "/assets/img/flux_02.jpg"
       ],
       "heroImage": "/assets/img/flux_00.jpg",
-      "showInHero": false,
-      "showGallery": false,
+      "showInHero": true,
+      "showGallery": true,
       "showTorrent": false,
-      "primaryButtonType": "external",
-      "primaryButtonUrl": "https://flux.minios.dev",
-      "primaryButtonIcon": "ExternalLink"
+      "primaryButtonType": "download",
+      "primaryButtonText": "Download ISO (x64)",
+      "primaryButtonIcon": "Download"
     }
   ],
   "features": [
     {
-      "id": "live-boot",
-      "icon": "Rocket",
-      "title": "Live Boot System",
-      "description": "Works on virtually any x86-64 computer. Your OS travels with you.",
+      "id": "usb-boot",
+      "icon": "Usb",
+      "title": "MiniOS straight from USB",
+      "description": "Start MiniOS from a USB stick to see how it runs on your computer. Your usual system stays on the disk, and there’s nothing to install.",
       "bulletPoints": [
-        "UEFI & Legacy BIOS support",
-        "Wide hardware compatibility",
-        "No installation required"
+        "No installation required",
+        "BIOS and UEFI support",
+        "x32 and x64 editions of Standard and Flux"
       ],
       "order": 0
     },
     {
-      "id": "ram-boot",
-      "icon": "Gauge",
-      "title": "Lightning Fast RAM Boot",
-      "description": "Runs entirely from RAM for blazing-fast performance. No disk bottlenecks, instant application launches.",
+      "id": "persistence",
+      "icon": "Save",
+      "title": "Another computer, the same desktop",
+      "description": "Save your session on the USB stick. When you start MiniOS on another compatible computer, you’ll find your files, apps and settings where you left them.",
       "bulletPoints": [
-        "Zero boot delays after loading",
-        "Instant application response",
-        "No HDD/SSD wear during use"
+        "Saved files, apps and settings",
+        "Separate work and personal sessions",
+        "Optional password protection"
       ],
       "order": 1
     },
     {
-      "id": "persistence",
-      "icon": "Usb",
-      "title": "USB Persistence",
-      "description": "Your personal portable OS. Everything saves automatically to your USB drive.",
+      "id": "ram-boot",
+      "icon": "MemoryStick",
+      "title": "MiniOS in memory",
+      "description": "After startup, MiniOS reads system files from memory instead of the USB stick. On a slow stick, apps can open faster the first time. Once the stick is no longer in use and has been unmounted, you can unplug it and keep working.",
       "bulletPoints": [
-        "Files & documents persist",
-        "WiFi & network settings saved",
-        "Installed apps stay with you"
+        "System files copied into memory at startup",
+        "Optional in-memory copy of your saved session",
+        "Changes can be saved separately"
       ],
       "order": 2
     },
     {
-      "id": "debian",
-      "icon": "Server",
-      "title": "Debian Foundation",
-      "description": "Built on Debian Stable foundation. Enterprise reliability meets desktop usability.",
+      "id": "modular",
+      "icon": "PackageOpen",
+      "title": "Your choice of apps",
+      "description": "Choose a program in MiniOS Store and install it right away. You can also save it as a module, a separate file you can load when you need the program.",
       "bulletPoints": [
-        "70,000+ packages available",
-        "Regular security updates",
-        "Battle-tested stability"
+        "App catalog with screenshots",
+        "Optional modules for the next boot",
+        "Disabled modules stay on disk"
       ],
       "order": 3
     },
     {
-      "id": "xfce",
-      "icon": "Monitor",
-      "title": "XFCE Desktop",
-      "description": "Modern, beautiful XFCE desktop that's both elegant and efficient.",
+      "id": "image-builder",
+      "icon": "Disc3",
+      "title": "Your own MiniOS build",
+      "description": "Image Builder puts your chosen tools into a bootable ISO. You can write it to another USB stick or share your setup with someone else.",
       "bulletPoints": [
-        "Customizable themes",
-        "Smooth animations",
-        "Low resource usage"
+        "Bootable ISO image",
+        "Custom selection of programs",
+        "Configurable boot menu"
       ],
       "order": 4
     },
     {
-      "id": "modular",
-      "icon": "PackageOpen",
-      "title": "Modular Architecture",
-      "description": "Extend system with SquashFS modules. Load only what you need, keep it lightweight and flexible.",
+      "id": "installation",
+      "icon": "HardDrive",
+      "title": "MiniOS on your computer’s drive",
+      "description": "If you use MiniOS every day on the same computer, you can install it on the disk. It will start without the USB stick.",
       "bulletPoints": [
-        "SquashFS .sb modules",
-        "Add software on demand",
-        "Create custom modules"
+        "Classic or modular installation",
+        "Saved sessions in modular mode",
+        "Modular installation on a compatible partition without formatting"
       ],
       "order": 5
     }

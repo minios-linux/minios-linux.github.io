@@ -14,11 +14,14 @@ export interface Edition {
   heroDescription?: string;
   heroImage?: string; // Image for hero carousel and download section (defaults to galleryImages[0])
   // Primary button settings
+  showPrimaryButton?: boolean; // Visible unless explicitly disabled
   primaryButtonType?: 'download' | 'external'; // Type of primary button (default: download)
   primaryButtonText?: string; // Custom button text (default: "Download ISO" or depends on type)
   primaryButtonIcon?: string; // Custom icon name from lucide-react (default: "Download" or "ExternalLink")
   primaryButtonUrl?: string; // URL for external link (when type is 'external')
   downloadUrl?: string; // Download URL template with {version}, {name}, {name_lower}
+  showDownload32?: boolean;
+  downloadUrl32?: string; // Independent i386 URL; supports the same template variables
   // Torrent settings
   showTorrent?: boolean; // Show torrent button (default: true)
   torrentUrl?: string;
@@ -28,6 +31,7 @@ export interface Edition {
   slideshowInterval?: number; // Default slideshow interval in seconds (default: 3)
   // Other
   size: string;
+  size32?: string;
   ram?: string;
   cpu?: string;
   features?: string[];
@@ -140,6 +144,7 @@ export interface SiteContent {
     logoText: string;
     copyright: string;
     heroBadge: string;
+    heroBadgeFire?: boolean;
   };
   seo?: SEOConfig;
   aiTranslation?: {
@@ -161,6 +166,7 @@ export interface SiteContent {
     };
   };
   blog?: {
+    newPostIndicatorDays?: number;
     columns: {
       desktop: number; // Columns on large screens (≥1200px)
       tablet: number;  // Columns on medium screens (769px-1199px)
@@ -229,6 +235,7 @@ export const EDITION_THEMES: Record<string, EditionTheme> = {
 
 // Available icons for features (subset of lucide-react)
 export const AVAILABLE_ICONS = [
+  'Save', 'MemoryStick', 'Disc3',
   'Rocket', 'Gauge', 'Usb', 'Server', 'Monitor', 'PackageOpen',
   'Zap', 'Shield', 'Cpu', 'HardDrive', 'Wifi', 'Lock',
   'Settings', 'Terminal', 'Code', 'Database', 'Cloud', 'Download',

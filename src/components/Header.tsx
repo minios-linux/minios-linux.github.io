@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useContent } from '@/hooks/use-local-data';
+import { DEFAULT_BLOG_INDICATOR_DAYS, useRecentBlogPost } from '@/hooks/use-recent-blog-post';
 import type { HeaderLink } from '@/lib/types';
 import { DynamicIcon } from '@/components/DynamicIcon';
 import { Sun, Moon, Languages, Menu, ChevronDown, Search } from 'lucide-react';
@@ -25,6 +26,12 @@ const Header: React.FC<HeaderProps> = () => {
 
   // Use content navigation links (only enabled ones)
   const headerLinks = (content.navigation.headerLinks || []).filter((l: HeaderLink) => l.enabled);
+  const isBlogLink = (link: HeaderLink) => link.type === 'internal' && /^\/blog\/?(?:[?#]|$)/.test(link.url);
+  const showBlogDot = useRecentBlogPost(location.pathname === '/' && headerLinks.some(isBlogLink)
+    ? content.blog?.newPostIndicatorDays ?? DEFAULT_BLOG_INDICATOR_DAYS : 0);
+  const blogDot = showBlogDot && <span className="blog-new-dot" title={t('New blog post')}><span className="sr-only"> — {t('New blog post')}</span></span>;
+  const linkLabel = (link: HeaderLink) => showBlogDot && isBlogLink(link)
+    ? <span className="blog-new-anchor">{t(link.label)}{blogDot}</span> : t(link.label);
 
   // Close menus on click outside
   useEffect(() => {
@@ -94,8 +101,9 @@ const Header: React.FC<HeaderProps> = () => {
             <button className="mobile-menu-btn" onClick={() => setLangMenuOpen(!langMenuOpen)} title="Language">
               <Languages size={24} />
             </button>
-            <button className="mobile-menu-btn" onClick={toggleMobileMenu} title="Menu">
-              <Menu size={24} />
+            <button className="mobile-menu-btn" onClick={toggleMobileMenu} title="Menu"
+              aria-description={showBlogDot ? t('New blog post') : undefined}>
+              <span className="blog-new-anchor" aria-hidden="true"><Menu size={24} />{blogDot}</span>
             </button>
           </div>
 
@@ -109,7 +117,7 @@ const Header: React.FC<HeaderProps> = () => {
                   onClick={link.url === '/' ? () => smoothScrollTo('home') : undefined}
                 >
                   {link.icon && <DynamicIcon name={link.icon} size={24} />}
-                  {t(link.label)}
+                  {linkLabel(link)}
                 </Link>
               ) : (
                 <a 
@@ -181,7 +189,7 @@ const Header: React.FC<HeaderProps> = () => {
               }}
             >
               {link.icon && <DynamicIcon name={link.icon} size={24} />}
-              {t(link.label)}
+              {linkLabel(link)}
             </Link>
           ) : (
             <a 

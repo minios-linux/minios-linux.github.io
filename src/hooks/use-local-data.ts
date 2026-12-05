@@ -21,6 +21,23 @@ export const getAssetUrl = (path: string): string => {
   return `${base}${cleanPath}`;
 };
 
+// Share only in-flight reads: a later mount (including the admin editor)
+// still reads the latest file.
+const pendingReads = new Map<string, Promise<unknown>>();
+function readData(filename: string) {
+  let request = pendingReads.get(filename);
+  if (!request) {
+    request = fetch(`${getBaseUrl()}data/${filename}`)
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .finally(() => pendingReads.delete(filename));
+    pendingReads.set(filename, request);
+  }
+  return request;
+}
+
 // Generic hook for reading and writing JSON data
 export function useLocalData<T>(filename: string, defaultValue: T): [T, (value: T) => Promise<void>, boolean] {
   const [data, setData] = useState<T>(defaultValue);
@@ -28,21 +45,20 @@ export function useLocalData<T>(filename: string, defaultValue: T): [T, (value: 
 
   // Load data on mount
   useEffect(() => {
+    let active = true;
     const loadData = async () => {
       try {
-        const response = await fetch(`${getBaseUrl()}data/${filename}`);
-        if (response.ok) {
-          const json = await response.json();
-          setData(json);
-        }
+        const json = await readData(filename);
+        if (active) setData(json as T);
       } catch (error) {
         console.error(`Failed to load ${filename}:`, error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadData();
+    return () => { active = false; };
   }, [filename]);
 
   // Save data (only works in dev mode)
@@ -90,7 +106,8 @@ const defaultContent: SiteContent = {
     logo: '/assets/svg/minios_icon.svg',
     logoText: 'MiniOS',
     copyright: '2020-2026 MiniOS Team',
-    heroBadge: ''
+    heroBadge: '',
+    heroBadgeFire: false
   },
   homePage: {
     announcement: '',

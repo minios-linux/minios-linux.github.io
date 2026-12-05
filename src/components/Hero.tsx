@@ -3,6 +3,7 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useContent, getAssetUrl } from '@/hooks/use-local-data';
 import type { Edition, GalleryImage } from '@/lib/types';
+import ReleaseFire from './ReleaseFire';
 
 // Helper to get URL from gallery image (string or object)
 const getImageUrl = (img: string | GalleryImage): string => {
@@ -104,8 +105,9 @@ const Hero: React.FC<HeroProps> = ({ onScrollTo }) => {
     } as React.CSSProperties}>
       <div className="container hero-content">
         <div className="hero-text-wrapper">
-          <div id="releaseBadge" className="release-badge">
-            <span className="blink-dot" style={{ backgroundColor: slide.colorTheme, boxShadow: `0 0 10px ${slide.colorTheme}` }}></span>
+          <div id="releaseBadge" className={`release-badge${content.site.heroBadgeFire === true ? ' release-badge--fire' : ''}`}>
+            {content.site.heroBadgeFire === true && <ReleaseFire />}
+            <span className="blink-dot" style={content.site.heroBadgeFire ? undefined : { backgroundColor: slide.colorTheme, boxShadow: `0 0 10px ${slide.colorTheme}` }}></span>
             <span id="releaseText">{t(content.site.heroBadge)}</span>
           </div>
           

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useImperativeHandle, forwardRef, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, useImperativeHandle, forwardRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,11 +10,10 @@ import { Plus, Pencil, Trash2, GripVertical, ExternalLink, Upload, Sparkles, Pac
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { useContent } from '@/hooks/use-local-data';
+import { DEFAULT_BLOG_INDICATOR_DAYS } from '@/hooks/use-recent-blog-post';
 import { useTranslation } from '@/contexts/LanguageContext';
 import { DynamicIcon } from '@/components/DynamicIcon';
 import { IconPicker } from '@/components/admin/IconPicker';
-import { TranslationEditor } from '@/components/admin/TranslationEditor';
-import { BlogManager } from '@/components/admin/BlogManager';
 import type { SiteContent, Edition, Feature, HeaderLink, FooterLinkGroup, NavLink, Torrent, TorrentGroup, TorrentItem, GalleryImage } from '@/lib/types';
 
 // Helper to get URL from gallery image (string or object)
@@ -41,6 +40,9 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 export type ContentSection = 'site' | 'features' | 'editions' | 'download' | 'seo' | 'translations' | 'blog';
+
+const TranslationEditor = lazy(() => import('./TranslationEditor').then(m => ({ default: m.TranslationEditor })));
+const BlogManager = lazy(() => import('./BlogManager').then(m => ({ default: m.BlogManager })));
 
 export interface ContentManagerHandle {
   save: () => Promise<void>;
@@ -676,6 +678,12 @@ export const ContentManager = forwardRef<ContentManagerHandle, ContentManagerPro
               <CardContent className="space-y-6">
                 {renderField('site.copyright', t('Copyright Text'))}
                 {renderField('site.heroBadge', t('Hero Badge Text'))}
+                <label className="edition-toggle-wrapper">
+                  <input type="checkbox" checked={formData.site.heroBadgeFire === true}
+                    onChange={e => updateField('site.heroBadgeFire', e.target.checked)} />
+                  <span className="toggle-label">{t('Flame border')}</span>
+                  <span className="toggle-switch"></span>
+                </label>
               </CardContent>
             </Card>
 
@@ -1844,7 +1852,7 @@ export const ContentManager = forwardRef<ContentManagerHandle, ContentManagerPro
 
         {/* Translations section */}
         {activeSection === 'translations' && (
-          <TranslationEditor />
+          <Suspense fallback={<p role="status">{t('Loading...')}</p>}><TranslationEditor /></Suspense>
         )}
 
         {/* Blog section */}
@@ -1964,11 +1972,30 @@ export const ContentManager = forwardRef<ContentManagerHandle, ContentManagerPro
                   />
                   <p className="text-xs text-muted-foreground">{t('Initial posts loaded and "Load More" batch size')}</p>
                 </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="blog-new-days">{t('New post indicator: days after publication (0 = off)')}</Label>
+                  <Input id="blog-new-days" type="number" min={0} step={1} className="w-32"
+                    value={formData.blog?.newPostIndicatorDays ?? DEFAULT_BLOG_INDICATOR_DAYS}
+                    onChange={e => {
+                      const days = Number(e.target.value);
+                      if (!Number.isSafeInteger(days) || days < 0) return;
+                      setFormData({
+                        ...formData,
+                        blog: {
+                          ...formData.blog,
+                          columns: formData.blog?.columns ?? { desktop: 3, tablet: 2, mobile: 1 },
+                          postsPerPage: formData.blog?.postsPerPage ?? 6,
+                          newPostIndicatorDays: days
+                        }
+                      });
+                      setHasChanges(true);
+                    }} />
+                </div>
               </CardContent>
             </Card>
 
             {/* Blog Posts Manager */}
-            <BlogManager />
+            <Suspense fallback={<p role="status">{t('Loading...')}</p>}><BlogManager /></Suspense>
           </div>
         )}
           </motion.div>
@@ -2422,6 +2449,18 @@ function EditionForm({ edition, onSave, onCancel }: {
         <Label>{t('Display Options')}</Label>
         <div className="edition-toggles">
           <label className="edition-toggle-wrapper">
+            <input type="checkbox" checked={formData.showPrimaryButton !== false}
+              onChange={e => setFormData({ ...formData, showPrimaryButton: e.target.checked })} />
+            <span className="toggle-label">{t('Primary button')}</span>
+            <span className="toggle-switch"></span>
+          </label>
+          <label className="edition-toggle-wrapper">
+            <input type="checkbox" checked={!!formData.showDownload32}
+              onChange={e => setFormData({ ...formData, showDownload32: e.target.checked })} />
+            <span className="toggle-label">{t('Download ISO (x32)')}</span>
+            <span className="toggle-switch"></span>
+          </label>
+          <label className="edition-toggle-wrapper">
             <input
               type="checkbox"
               checked={formData.showInHero !== false}
@@ -2494,6 +2533,16 @@ function EditionForm({ edition, onSave, onCancel }: {
         </div>
       )}
 
+      {formData.showDownload32 && (
+        <div className="space-y-1.5">
+          <Label htmlFor="edition-download32">{t('Download URL')} (i386)</Label>
+          <Input id="edition-download32" required pattern={'.*\\S.*'}
+            value={formData.downloadUrl32 || ''}
+            onChange={e => setFormData({ ...formData, downloadUrl32: e.target.value })}
+            placeholder="https://…/{release}/minios-{name_lower}-i386-{version}.iso" />
+        </div>
+      )}
+
       {/* Hover Image */}
       <div className="space-y-1.5">
         <Label>{t('Hover Image')} <span className="text-muted-foreground text-xs">({t('optional')})</span></Label>
@@ -2524,13 +2573,20 @@ function EditionForm({ edition, onSave, onCancel }: {
       </div>
 
       <div className="space-y-1.5">
-        <Label>{t('Size')}</Label>
+        <Label>{t('Size')}{formData.showDownload32 ? ' (x64)' : ''}</Label>
         <Input
           value={formData.size || ''}
           onChange={(e) => setFormData({ ...formData, size: e.target.value })}
           placeholder={t('e.g., 1.2 GB')}
         />
       </div>
+      {formData.showDownload32 && (
+        <div className="space-y-1.5">
+          <Label htmlFor="edition-size32">{t('Size')} (x32)</Label>
+          <Input id="edition-size32" value={formData.size32 || ''}
+            onChange={e => setFormData({ ...formData, size32: e.target.value })} />
+        </div>
+      )}
       <div className="space-y-1.5">
         <Label>{t('Order')}</Label>
         <Input

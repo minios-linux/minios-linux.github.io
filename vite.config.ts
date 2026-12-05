@@ -218,7 +218,7 @@ function extractTranslatableKeys(): string[] {
     // Edition/Product names
     'name',
     // Edition specifications
-    'cpu', 'ram', 'size', 'requirements',
+    'cpu', 'ram', 'size', 'size32', 'requirements',
     // Hero section
     'prefix', 'primaryButton', 'secondaryButton',
     // Section headers
@@ -2643,6 +2643,9 @@ ${externalLinks.length > 0 ? externalLinks.map(link => `<url>
     </script>`;
 
       // Build complete head content
+      const loaderHead = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8')
+        .match(/<!-- loader:start -->([\s\S]*?)<!-- loader:end -->/)?.[1];
+      if (!loaderHead) throw new Error('Missing startup loader in index.html');
       const seoHead = `<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -2694,8 +2697,7 @@ ${externalLinks.length > 0 ? externalLinks.map(link => `<url>
     <meta name="google-site-verification" content="${seoConfig.googleVerification}" />` : ''}
     ${analyticsScripts}
     ${jsonLd}
-    <style>html,body{margin:0;min-height:100%;background:#0f1115}#root{min-height:100vh}.app-loader{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at top,rgba(56,174,235,.18),transparent 45%),#0f1115;color:#f8fafc;z-index:9999}.app-loader__content{display:flex;flex-direction:column;align-items:center;gap:14px;font:500 14px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.app-loader__spinner{width:44px;height:44px;border:2px solid rgba(255,255,255,.14);border-top-color:#38aeeb;border-radius:999px;animation:app-loader-spin .9s linear infinite;box-shadow:0 0 24px rgba(56,174,235,.18)}html.js-app-loading .app-loader{display:flex}html.js-app-loading [data-seo-shell]{display:none!important}html.app-ready .app-loader{display:none}@keyframes app-loader-spin{to{transform:rotate(360deg)}}</style>
-    <script>(() => { const root = document.documentElement; root.classList.add('js-app-loading'); })()</script>`;
+    ${loaderHead}`;
 
       // Replace the existing <head> content up to the first <link or <script from vite
       indexHtml = indexHtml.replace(/<head>[\s\S]*?(?=<script type="module"|<link rel="modulepreload"|<link rel="stylesheet")/, seoHead + '\n    ');
@@ -2712,6 +2714,7 @@ ${externalLinks.length > 0 ? externalLinks.map(link => `<url>
         const featuresConfig = (homePage.features || {}) as Record<string, string>;
         const editionsData = (content.editions || []) as Array<{
           id: string; name: string; description: string; size: string;
+          size32?: string; showDownload32?: boolean;
           ram: string; cpu: string; requirements: string; features: string[];
           includesLabel: string; order: number;
           primaryButtonUrl?: string; primaryButtonType?: string;
@@ -2774,7 +2777,7 @@ ${externalLinks.length > 0 ? externalLinks.map(link => `<url>
             <h3>${ed.name}</h3>
             <p>${ed.description}</p>
             <dl>
-              <dt>Size</dt><dd>${ed.size}</dd>
+              <dt>Size</dt><dd>${ed.showDownload32 && ed.size32 ? `x64: ${ed.size}; x32: ${ed.size32}` : ed.size}</dd>
               <dt>RAM</dt><dd>${ed.ram}</dd>
               <dt>CPU</dt><dd>${ed.cpu}</dd>
               <dt>Architecture</dt><dd>${ed.requirements}</dd>
@@ -3061,12 +3064,15 @@ ${externalLinks.length > 0 ? externalLinks.map(link => `<url>
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   // Use '/' for custom domain (github.minios.dev)
   const base = '/';
 
   return {
     base,
+    define: {
+      __BUILT_LANGUAGES__: command === 'build' ? JSON.stringify(getLanguagesWithMeta()) : 'null',
+    },
     plugins: [react(), localDataPlugin()],
     resolve: {
       alias: {

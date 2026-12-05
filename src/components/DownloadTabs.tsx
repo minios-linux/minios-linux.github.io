@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
-import { Cpu, MemoryStick, HardDrive, Magnet, Image as ImageIcon, ExternalLink } from 'lucide-react';
+import { Cpu, MemoryStick, HardDrive, Magnet, Image as ImageIcon, ExternalLink, Download } from 'lucide-react';
 import GalleryModal from './GalleryModal';
 import { useContent, getAssetUrl } from '@/hooks/use-local-data';
 import { DynamicIcon } from './DynamicIcon';
@@ -17,7 +17,8 @@ const defaultEditions: Edition[] = [
     id: 'def-std', name: 'Standard', version: '', colorTheme: '#22d3ee',
     description: 'Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.',
     downloadUrl: '',
-    size: '812 MB', requirements: 'CPU x64', ram: '768 MB', cpu: '1 GHz', order: 0,
+    primaryButtonText: 'Download ISO (x64)',
+    size: '814 MB', size32: '776 MB', requirements: 'CPU x32/x64', ram: '768 MB', cpu: '1 GHz', order: 0,
     features: ['Desktop environment', 'Web browser', 'Graphics system', 'Networking tools', 'Disk management utilities', 'Compression utilities', 'System firmware packages'],
     galleryImages: ['/assets/img/standard_00.jpg', '/assets/img/standard_01.jpg', '/assets/img/standard_02.jpg', '/assets/img/standard_03.jpg']
   },
@@ -25,7 +26,7 @@ const defaultEditions: Edition[] = [
     id: 'def-tool', name: 'Toolbox', version: '', colorTheme: '#fbbf24',
     description: "The admin's swiss army knife. Diagnostics, recovery, and partitioning tools included.",
     downloadUrl: '',
-    size: '1.16 GB', requirements: 'CPU x64', ram: '768 MB', cpu: '1 GHz', order: 1,
+    size: '1.22 GB', requirements: 'CPU x64', ram: '768 MB', cpu: '1 GHz', order: 1,
     features: ['Advanced networking tools', 'Data recovery utilities', 'Virtualization support', 'Remote desktop access', 'Partition editor', 'Disk usage analyzer', 'System monitoring tools'],
     galleryImages: ['/assets/img/toolbox_00.jpg', '/assets/img/toolbox_01.jpg', '/assets/img/toolbox_02.jpg']
   },
@@ -33,15 +34,16 @@ const defaultEditions: Edition[] = [
     id: 'def-ultra', name: 'Ultra', version: '', colorTheme: '#a855f7',
     description: 'The ultimate portable workstation with Office suite, media editors, and full software set.',
     downloadUrl: '',
-    size: '1.69 GB', requirements: 'CPU x64', ram: '768 MB', cpu: '1 GHz', order: 2,
+    size: '1.79 GB', requirements: 'CPU x64', ram: '768 MB', cpu: '1 GHz', order: 2,
     features: ['Full office suite', 'Graphics editors', 'Video production tools', 'Audio editor', '3D modeling tools', 'Development IDE', 'Container platform'],
-    galleryImages: ['/assets/img/ultra_00.jpg', '/assets/img/ultra_01.jpg', '/assets/img/ultra_02.jpg', '/assets/img/ultra_03.jpg']
+    galleryImages: ['/assets/img/ultra_00.jpg', '/assets/img/ultra_01.jpg', '/assets/img/ultra_02.jpg']
   },
   {
     id: 'def-flux', name: 'Flux', version: '', colorTheme: '#34d399',
     description: 'Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.',
     downloadUrl: '',
-    size: '500 MB', requirements: 'CPU x32/x64', ram: '512 MB', cpu: '1 GHz', order: 3,
+    primaryButtonText: 'Download ISO (x64)',
+    size: '703 MB', size32: '672 MB', requirements: 'CPU x32/x64', ram: '512 MB', cpu: '1 GHz', order: 3,
     features: ['Minimalist window manager', 'Lightweight file manager', 'Web browser', 'Text editor', 'Terminal emulator', 'System monitoring', 'Network management'],
     galleryImages: ['/assets/img/flux_00.jpg', '/assets/img/flux_01.jpg']
   }
@@ -49,9 +51,7 @@ const defaultEditions: Edition[] = [
 
 // Helper to get download URL from template
 // Supported variables: {version}, {release}, {name}, {name_lower}, {id}
-const getDownloadUrl = (edition: Edition, globalVersion: string, releaseVersion: string, globalTemplate: string): string => {
-  // Use edition's custom URL if set, otherwise use global template
-  const template = edition.downloadUrl || globalTemplate || '';
+const getDownloadUrl = (edition: Edition, globalVersion: string, releaseVersion: string, template: string): string => {
   // Use edition's version if set, otherwise use global version
   const version = edition.version || globalVersion || '';
   
@@ -78,7 +78,7 @@ const getGalleryImages = (edition: Edition): string[] => {
   const defaultGalleries: Record<string, string[]> = {
     'standard': ['/assets/img/standard_00.jpg', '/assets/img/standard_01.jpg', '/assets/img/standard_02.jpg', '/assets/img/standard_03.jpg'],
     'toolbox': ['/assets/img/toolbox_00.jpg', '/assets/img/toolbox_01.jpg', '/assets/img/toolbox_02.jpg'],
-    'ultra': ['/assets/img/ultra_00.jpg', '/assets/img/ultra_01.jpg', '/assets/img/ultra_02.jpg', '/assets/img/ultra_03.jpg'],
+    'ultra': ['/assets/img/ultra_00.jpg', '/assets/img/ultra_01.jpg', '/assets/img/ultra_02.jpg'],
     'flux': ['/assets/img/flux_00.jpg', '/assets/img/flux_01.jpg']
   };
   return defaultGalleries[edition.name.toLowerCase()] || [];
@@ -154,15 +154,19 @@ const EditionSlideshow: React.FC<{
           src={getAssetUrl(main.url)} 
           alt={`${edition.name} Screen`}
           className="edition-img-main"
+          loading="lazy"
+          decoding="async"
         />
       )}
       
       {/* Hover image - controlled purely by CSS :hover */}
-      {hover && (
+      {hasHoverEffect && hover && (
         <img 
           src={getAssetUrl(hover.url)} 
           alt={`${edition.name} Screen Hover`}
           className="edition-img-hover"
+          loading="lazy"
+          decoding="async"
         />
       )}
       
@@ -192,6 +196,12 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   const { t } = useTranslation();
   const [content] = useContent();
   const [activeTab, setActiveTab] = useState<string>('standard');
+  // Keep previously shown previews mounted for the tab crossfade.
+  const [visitedTabs, setVisitedTabs] = useState(() => new Set(['standard']));
+  const selectTab = React.useCallback((tab: string) => {
+    setVisitedTabs(previous => previous.has(tab) ? previous : new Set(previous).add(tab));
+    setActiveTab(tab);
+  }, []);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -246,9 +256,9 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   // Sync active tab with first edition if not set correctly
   React.useEffect(() => {
     if (displayEditions.length > 0 && !displayEditions.find((e: Edition) => e.name.toLowerCase() === activeTab)) {
-      setActiveTab(displayEditions[0].name.toLowerCase());
+      selectTab(displayEditions[0].name.toLowerCase());
     }
-  }, [displayEditions, activeTab]);
+  }, [displayEditions, activeTab, selectTab]);
 
   const dp = content.downloadPage;
   const companion = dp.companion;
@@ -277,7 +287,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
             <button 
               key={edition.id}
               className={`tab-btn ${activeTab === edition.name.toLowerCase() ? 'active' : ''}`} 
-              onClick={() => setActiveTab(edition.name.toLowerCase())}
+              onClick={() => selectTab(edition.name.toLowerCase())}
               style={{ '--tab-color': edition.colorTheme } as React.CSSProperties}
             >
               {t(edition.name)}
@@ -288,7 +298,9 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
         <div className="tabs-wrapper">
           {displayEditions.map((edition: Edition) => {
             const isActive = activeTab === edition.name.toLowerCase();
-            const downloadUrl = getDownloadUrl(edition, dp.version || '', dp.releaseVersion || '', dp.downloadUrlTemplate || '');
+            const resolveUrl = (template: string) => getDownloadUrl(edition, dp.version || '', dp.releaseVersion || '', template);
+            const downloadUrl = resolveUrl(edition.downloadUrl || dp.downloadUrlTemplate || '');
+            const download32 = edition.showDownload32 && resolveUrl(edition.downloadUrl32?.trim() || '');
             
             return (
               <div key={edition.id} id={edition.name.toLowerCase()} className={`tab-content ${isActive ? 'active' : ''}`}>
@@ -308,13 +320,18 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                     </div>
                     <div className="spec-item">
                       <HardDrive className="spec-icon" />
-                      <span className="spec-val">{edition.size ? t(edition.size) : ''}</span>
+                      {download32 && edition.size32 ? (
+                        <span className="spec-val spec-iso-sizes">
+                          <span>x64: {t(edition.size)}</span>
+                          <span>x32: {t(edition.size32)}</span>
+                        </span>
+                      ) : <span className="spec-val">{edition.size ? t(edition.size) : ''}</span>}
                       <span className="spec-label">{t(labels.sizeLabel)}</span>
                     </div>
                   </div>
-                  <div className="buttons-wrapper tab-buttons">
+                  <div className={`buttons-wrapper tab-buttons${download32 ? ' has-download32' : ''}`}>
                   {/* Primary button - download or external link */}
-                  {edition.primaryButtonType === 'external' ? (
+                  {edition.showPrimaryButton !== false && (edition.primaryButtonType === 'external' ? (
                     <a 
                       href={edition.primaryButtonUrl || '#'} 
                       target="_blank"
@@ -336,10 +353,18 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                     >
                       <DynamicIcon name={edition.primaryButtonIcon || 'Download'} size={20} /> {t(edition.primaryButtonText || labels.isoButton)}
                     </a>
+                  ))}
+                  {download32 && (
+                    <a href={download32} className="btn btn-glass" onClick={e => {
+                      e.preventDefault();
+                      onDownload(download32);
+                    }}>
+                      <Download size={20} /> {t('Download ISO (x32)')}
+                    </a>
                   )}
                   
                   {/* Torrent button - optional */}
-                  {edition.showTorrent !== false && (
+                  {edition.showTorrent !== false && content.torrents?.some(torrent => torrent.title && torrent.url) && (
                     <div className={`torrent-dropdown ${torrentMenuOpen === edition.name.toLowerCase() ? 'active' : ''}`}>
                       <a 
                         href="#" 
@@ -416,7 +441,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                 </div>
                 
                 {/* Image section - with gallery, slideshow, or hover effect */}
-                <EditionSlideshow
+                {visitedTabs.has(edition.name.toLowerCase()) ? <EditionSlideshow
                   edition={edition}
                   onGalleryOpen={() => openGallery(edition)}
                   showGalleryOverlay={edition.showGallery !== false}
@@ -425,7 +450,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                   features={edition.features || []}
                   standardFeaturesLabel={labels.standardFeaturesLabel}
                   t={t}
-                />
+                /> : <div className="edition-image-container" />}
               </div>
             );
           })}
