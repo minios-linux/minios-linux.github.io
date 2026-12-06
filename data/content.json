@@ -6,7 +6,7 @@
     "logo": "/assets/svg/minios_icon.svg",
     "logoText": "MiniOS",
     "copyright": "2020-2026 MiniOS Linux",
-    "heroBadge": "Latest Release: 6.0.0",
+    "heroBadge": "Latest Release: 6.0.1",
     "heroBadgeFire": true
   },
   "seo": {
@@ -22,7 +22,7 @@
     "yandexMetrikaId": "91951521",
     "googleAnalyticsId": "G-DW6V3D3DVZ",
     "structuredData": {
-      "softwareVersion": "6.0.0",
+      "softwareVersion": "6.0.1",
       "ratingValue": "8.9",
       "ratingCount": "32"
     },
@@ -64,9 +64,10 @@
     "newPostIndicatorDays": 7
   },
   "downloadPage": {
-    "version": "6.0.0",
-    "releaseVersion": "v6.0.0",
+    "version": "6.0.1",
+    "releaseVersion": "v6.0.1",
     "downloadUrlTemplate": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-xfce-{name_lower}-amd64-{version}.iso",
+    "mirrorUrlTemplate": "https://sourceforge.net/projects/minios-linux/files/{release}/{filename}/download",
     "companion": {
       "title": "",
       "description": "",

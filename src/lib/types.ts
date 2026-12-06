@@ -178,6 +178,7 @@ export interface SiteContent {
     version: string; // Distribution version, used when edition.version is empty
     releaseVersion: string; // Release/tag version (e.g., "v5.1.1" for GitHub release tag)
     downloadUrlTemplate: string; // Global template with {version}, {release}, {name}, {name_lower}
+    mirrorUrlTemplate?: string;
     companion: {
       title: string;
       description: string;

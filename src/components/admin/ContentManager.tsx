@@ -1353,6 +1353,17 @@ export const ContentManager = forwardRef<ContentManagerHandle, ContentManagerPro
                   </div>
                 </div>
 
+                <div className="download-global-field">
+                  <Label htmlFor="mirror-url-template">{t('SourceForge mirror')}</Label>
+                  <Input
+                    id="mirror-url-template"
+                    value={formData.downloadPage?.mirrorUrlTemplate || ''}
+                    onChange={(e) => updateField('downloadPage.mirrorUrlTemplate', e.target.value)}
+                    placeholder="https://…/{release}/{filename}/download"
+                    className="font-mono text-sm"
+                  />
+                </div>
+
                 <div className="download-variables">
                   <span className="download-variables-label">{t('Variables:')}</span>
                   <div className="download-variable-item">

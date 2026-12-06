@@ -12,6 +12,13 @@ const DownloadView: React.FC<DownloadViewProps> = ({ downloadUrl }) => {
   const [content] = useContent();
 
   const support = content.thankYouPage.support;
+  const assetPath = downloadUrl.split(/[?#]/, 1)[0];
+  const filename = assetPath.split('/').pop() || '';
+  const release = assetPath.match(/\/releases\/download\/([^/]+)\//)?.[1] || content.downloadPage.releaseVersion;
+  const template = content.downloadPage.mirrorUrlTemplate?.trim() || '';
+  const mirrorUrl = template.includes('{filename}') && !filename ? '' : template
+    .replaceAll('{release}', release)
+    .replaceAll('{filename}', filename);
 
   // Derive issues URL from github URL
   const issuesUrl = support.githubUrl ? `${support.githubUrl}/issues` : '';
@@ -32,14 +39,14 @@ const DownloadView: React.FC<DownloadViewProps> = ({ downloadUrl }) => {
               {' '}
               {t('if it does not.')}
             </p>
-            <a className="download-mirror" href="https://sourceforge.net/projects/minios-linux/" target="_blank" rel="noreferrer">
+            {/^https?:\/\//i.test(mirrorUrl) && <a className="download-mirror" href={mirrorUrl} target="_blank" rel="noreferrer">
               <span className="download-mirror-icon"><HardDriveDownload size={21} aria-hidden="true" /></span>
               <span className="download-mirror-copy">
                 <small>{t('Trouble downloading?')}</small>
                 <strong>{t('SourceForge mirror')}</strong>
               </span>
               <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
+            </a>}
           </div>
           
           {/* Help section */}

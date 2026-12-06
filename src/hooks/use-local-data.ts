@@ -134,6 +134,7 @@ const defaultContent: SiteContent = {
     version: '',
     releaseVersion: '',
     downloadUrlTemplate: '',
+    mirrorUrlTemplate: '',
     companion: {
       title: 'Companion Project',
       description: '',
