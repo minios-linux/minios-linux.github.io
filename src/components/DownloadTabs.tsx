@@ -18,7 +18,7 @@ const defaultEditions: Edition[] = [
     description: 'Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.',
     downloadUrl: '',
     primaryButtonText: 'Download ISO (x64)',
-    size: '814 MB', size32: '776 MB', requirements: 'CPU x32/x64', ram: '768 MB', cpu: '1 GHz', order: 0,
+    size: '815 MB', size32: '777 MB', requirements: 'CPU x32/x64', ram: '768 MB', cpu: '1 GHz', order: 0,
     features: ['Desktop environment', 'Web browser', 'Graphics system', 'Networking tools', 'Disk management utilities', 'Compression utilities', 'System firmware packages'],
     galleryImages: ['/assets/img/standard_00.jpg', '/assets/img/standard_01.jpg', '/assets/img/standard_02.jpg', '/assets/img/standard_03.jpg']
   },
@@ -43,7 +43,7 @@ const defaultEditions: Edition[] = [
     description: 'Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.',
     downloadUrl: '',
     primaryButtonText: 'Download ISO (x64)',
-    size: '703 MB', size32: '672 MB', requirements: 'CPU x32/x64', ram: '512 MB', cpu: '1 GHz', order: 3,
+    size: '704 MB', size32: '674 MB', requirements: 'CPU x32/x64', ram: '512 MB', cpu: '1 GHz', order: 3,
     features: ['Minimalist window manager', 'Lightweight file manager', 'Web browser', 'Text editor', 'Terminal emulator', 'System monitoring', 'Network management'],
     galleryImages: ['/assets/img/flux_00.jpg', '/assets/img/flux_01.jpg']
   }

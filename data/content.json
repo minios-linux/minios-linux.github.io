@@ -6,7 +6,7 @@
     "logo": "/assets/svg/minios_icon.svg",
     "logoText": "MiniOS",
     "copyright": "2020-2026 MiniOS Linux",
-    "heroBadge": "Latest Release: 6.0.4",
+    "heroBadge": "Latest Release: 6.0.5",
     "heroBadgeFire": true
   },
   "seo": {
@@ -22,7 +22,7 @@
     "yandexMetrikaId": "91951521",
     "googleAnalyticsId": "G-DW6V3D3DVZ",
     "structuredData": {
-      "softwareVersion": "6.0.4",
+      "softwareVersion": "6.0.5",
       "ratingValue": "8.9",
       "ratingCount": "32"
     },
@@ -64,8 +64,8 @@
     "newPostIndicatorDays": 7
   },
   "downloadPage": {
-    "version": "6.0.4",
-    "releaseVersion": "v6.0.4",
+    "version": "6.0.5",
+    "releaseVersion": "v6.0.5",
     "downloadUrlTemplate": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-xfce-{name_lower}-amd64-{version}.iso",
     "mirrorUrlTemplate": "https://sourceforge.net/projects/minios-linux/files/{release}/{filename}/download",
     "companion": {
@@ -289,8 +289,8 @@
       "description": "Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.",
       "heroDescription": "Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.",
       "downloadUrl": "",
-      "size": "814 MB",
-      "size32": "776 MB",
+      "size": "815 MB",
+      "size32": "777 MB",
       "ram": "768 MB",
       "cpu": "1 GHz",
       "requirements": "CPU x32/x64",
@@ -398,8 +398,8 @@
       "description": "Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.",
       "heroDescription": "Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.",
       "downloadUrl": "https://github.com/minios-linux/minios-live/releases/download/{release}/minios-trixie-flux-minimum-amd64-{version}.iso",
-      "size": "703 MB",
-      "size32": "672 MB",
+      "size": "704 MB",
+      "size32": "674 MB",
       "ram": "512 MB",
       "cpu": "1 GHz",
       "requirements": "CPU x32/x64",
