@@ -196,6 +196,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   const { t } = useTranslation();
   const [content] = useContent();
   const [activeTab, setActiveTab] = useState<string>('standard');
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   // Keep previously shown previews mounted for the tab crossfade.
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(['standard']));
   const selectTab = React.useCallback((tab: string) => {
@@ -206,7 +207,6 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const isMenuOpen = (menu: string) => openMenu === menu || openMenu === `preview:${menu}`;
   const alternateImagesOpen = isMenuOpen('alternate-images');
 
@@ -482,7 +482,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                             ))}
                           </div>
                           <span className="alternate-channel">
-                            {t('These builds are available only on the MiniOS Telegram channel')}
+                            {t('These builds are available only to subscribers of the MiniOS News Telegram channel')}
                             <ExternalLink size={16} aria-hidden="true" />
                           </span>
                         </a>
