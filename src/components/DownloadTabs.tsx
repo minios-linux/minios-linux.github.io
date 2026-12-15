@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
-import { Cpu, MemoryStick, HardDrive, Magnet, Image as ImageIcon, ExternalLink, Download } from 'lucide-react';
+import { Cpu, MemoryStick, HardDrive, Layers, Magnet, ChevronDown, Image as ImageIcon, ExternalLink, Download } from 'lucide-react';
 import GalleryModal from './GalleryModal';
 import { useContent, getAssetUrl } from '@/hooks/use-local-data';
 import { DynamicIcon } from './DynamicIcon';
@@ -17,7 +17,7 @@ const defaultEditions: Edition[] = [
     id: 'def-std', name: 'Standard', version: '', colorTheme: '#22d3ee',
     description: 'Minimal system with basic functionality. Compact and efficient Xfce desktop for everyday computing.',
     downloadUrl: '',
-    primaryButtonText: 'Download ISO (x64)',
+    primaryButtonText: 'Download ISO',
     size: '815 MB', size32: '777 MB', requirements: 'CPU x32/x64', ram: '768 MB', cpu: '1 GHz', order: 0,
     features: ['Desktop environment', 'Web browser', 'Graphics system', 'Networking tools', 'Disk management utilities', 'Compression utilities', 'System firmware packages'],
     galleryImages: ['/assets/img/standard_00.jpg', '/assets/img/standard_01.jpg', '/assets/img/standard_02.jpg', '/assets/img/standard_03.jpg']
@@ -42,7 +42,7 @@ const defaultEditions: Edition[] = [
     id: 'def-flux', name: 'Flux', version: '', colorTheme: '#34d399',
     description: 'Ultra-lightweight Fluxbox edition. Breathes new life into ancient hardware with minimal resource usage.',
     downloadUrl: '',
-    primaryButtonText: 'Download ISO (x64)',
+    primaryButtonText: 'Download ISO',
     size: '704 MB', size32: '674 MB', requirements: 'CPU x32/x64', ram: '512 MB', cpu: '1 GHz', order: 3,
     features: ['Minimalist window manager', 'Lightweight file manager', 'Web browser', 'Text editor', 'Terminal emulator', 'System monitoring', 'Network management'],
     galleryImages: ['/assets/img/flux_00.jpg', '/assets/img/flux_01.jpg']
@@ -199,13 +199,32 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   // Keep previously shown previews mounted for the tab crossfade.
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(['standard']));
   const selectTab = React.useCallback((tab: string) => {
+    setOpenMenu(null);
     setVisitedTabs(previous => previous.has(tab) ? previous : new Set(previous).add(tab));
     setActiveTab(tab);
   }, []);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [torrentMenuOpen, setTorrentMenuOpen] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const isMenuOpen = (menu: string) => openMenu === menu || openMenu === `preview:${menu}`;
+  const alternateImagesOpen = isMenuOpen('alternate-images');
+
+  const menuHandlers = (menu: string): React.HTMLAttributes<HTMLDivElement> => ({
+    onPointerEnter: e => {
+      if (e.pointerType === 'mouse') setOpenMenu(current => current ?? `preview:${menu}`);
+    },
+    onPointerLeave: () => setOpenMenu(current => current === `preview:${menu}` ? null : current),
+    onKeyDown: e => {
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        e.currentTarget.querySelector('button')?.focus();
+      }
+    },
+    onBlur: e => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setOpenMenu(null);
+    },
+  });
 
   const openGallery = (edition: Edition) => {
     const images = getGalleryImages(edition);
@@ -236,17 +255,19 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
     setCurrentImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
   };
 
-  const toggleTorrentMenu = (e: React.MouseEvent, tab: string) => {
+  const toggleMenu = (e: React.MouseEvent, menu: string) => {
     e.preventDefault();
     e.stopPropagation();
-    setTorrentMenuOpen(torrentMenuOpen === tab ? null : tab);
+    setOpenMenu(current => current === menu ? null : menu);
   };
 
-  // Close torrent menu on outside click
+  // Dismiss download menus when clicking outside the controls.
   React.useEffect(() => {
-    const handleClickOutside = () => setTorrentMenuOpen(null);
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    const handleClickOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.torrent-dropdown')) setOpenMenu(null);
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => document.removeEventListener('pointerdown', handleClickOutside);
   }, []);
 
   // Use content editions or defaults
@@ -266,7 +287,6 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
   // Hardcoded labels (translatable via t())
   const labels = {
     sectionTitle: 'Get MiniOS',
-    sectionDescription: 'Choose your perfect edition.',
     isoButton: 'Download ISO',
     galleryButton: 'View Gallery',
     sizeLabel: 'Size',
@@ -279,7 +299,6 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
       <div className="container">
         <div className="section-header">
           <h2>{t(labels.sectionTitle)}</h2>
-          <p className="text-muted">{t(labels.sectionDescription)}</p>
         </div>
 
         <div className="tabs-nav">
@@ -301,6 +320,9 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
             const resolveUrl = (template: string) => getDownloadUrl(edition, dp.version || '', dp.releaseVersion || '', template);
             const downloadUrl = resolveUrl(edition.downloadUrl || dp.downloadUrlTemplate || '');
             const download32 = edition.showDownload32 && resolveUrl(edition.downloadUrl32?.trim() || '');
+            const chooseArchitecture = download32 && edition.showPrimaryButton !== false && edition.primaryButtonType !== 'external';
+            const archMenu = `architecture-${edition.id}`;
+            const archOpen = isActive && isMenuOpen(archMenu);
             
             return (
               <div key={edition.id} id={edition.name.toLowerCase()} className={`tab-content ${isActive ? 'active' : ''}`}>
@@ -320,16 +342,16 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                     </div>
                     <div className="spec-item">
                       <HardDrive className="spec-icon" />
-                      {download32 && edition.size32 ? (
-                        <span className="spec-val spec-iso-sizes">
-                          <span>x64: {t(edition.size)}</span>
-                          <span>x32: {t(edition.size32)}</span>
-                        </span>
-                      ) : <span className="spec-val">{edition.size ? t(edition.size) : ''}</span>}
+                      <span className="spec-val">{edition.size ? t(edition.size) : ''}</span>
                       <span className="spec-label">{t(labels.sizeLabel)}</span>
                     </div>
+                    <div className="spec-item">
+                      <Layers className="spec-icon" aria-hidden="true" />
+                      <span className="spec-val">Debian 13</span>
+                      <span className="spec-label">Trixie</span>
+                    </div>
                   </div>
-                  <div className={`buttons-wrapper tab-buttons${download32 ? ' has-download32' : ''}`}>
+                  <div className="buttons-wrapper tab-buttons">
                   {/* Primary button - download or external link */}
                   {edition.showPrimaryButton !== false && (edition.primaryButtonType === 'external' ? (
                     <a 
@@ -341,6 +363,23 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                     >
                       <DynamicIcon name={edition.primaryButtonIcon || 'ExternalLink'} size={20} /> {t(edition.primaryButtonText || 'Visit Website')}
                     </a>
+                  ) : chooseArchitecture ? (
+                    <div className={`torrent-dropdown architecture-picker ${archOpen ? 'active' : ''}`}
+                      {...menuHandlers(archMenu)}>
+                      <button type="button" className="btn btn-primary" aria-expanded={archOpen}
+                        aria-controls={archMenu} onClick={e => toggleMenu(e, archMenu)}
+                        style={{ backgroundColor: edition.colorTheme, boxShadow: `0 8px 20px -5px ${edition.colorTheme}66` }}>
+                        <DynamicIcon name={edition.primaryButtonIcon || 'Download'} size={20} /> {t(labels.isoButton)}
+                      </button>
+                      <div className="torrent-menu" id={archMenu}>
+                        {[[downloadUrl, t('64-bit')], [download32, t('32-bit')]].map(([url, label]) => (
+                          <a key={label} href={url} onClick={e => {
+                            e.preventDefault();
+                            onDownload(url);
+                          }}>{label}</a>
+                        ))}
+                      </div>
+                    </div>
                   ) : (
                     <a 
                       href={downloadUrl} 
@@ -354,7 +393,7 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                       <DynamicIcon name={edition.primaryButtonIcon || 'Download'} size={20} /> {t(edition.primaryButtonText || labels.isoButton)}
                     </a>
                   ))}
-                  {download32 && (
+                  {download32 && !chooseArchitecture && (
                     <a href={download32} className="btn btn-glass" onClick={e => {
                       e.preventDefault();
                       onDownload(download32);
@@ -365,12 +404,12 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                   
                   {/* Torrent button - optional */}
                   {edition.showTorrent !== false && content.torrents?.some(torrent => torrent.title && torrent.url) && (
-                    <div className={`torrent-dropdown ${torrentMenuOpen === edition.name.toLowerCase() ? 'active' : ''}`}>
+                    <div className={`torrent-dropdown ${openMenu === edition.name.toLowerCase() ? 'active' : ''}`}>
                       <a 
                         href="#" 
                         className="btn-torrent" 
                         title="Download Torrent" 
-                        onClick={(e) => toggleTorrentMenu(e, edition.name.toLowerCase())}
+                        onClick={(e) => toggleMenu(e, edition.name.toLowerCase())}
                         style={{ color: edition.colorTheme }}
                       >
                         <Magnet size={24} />
@@ -421,8 +460,37 @@ const DownloadTabs: React.FC<DownloadTabsProps> = ({ onDownload, onDownloadTorre
                       </div>
                     </div>
                   )}
+                  {isActive && (
+                    <div className={`torrent-dropdown alternate-images ${alternateImagesOpen ? 'active' : ''}`}
+                      {...menuHandlers('alternate-images')}>
+                      <button type="button" className="btn btn-glass" onClick={e => toggleMenu(e, 'alternate-images')}
+                        aria-expanded={alternateImagesOpen} aria-controls="alternate-image-list">
+                        {t('More builds')} <ChevronDown size={18} aria-hidden="true" />
+                      </button>
+                      <div className="torrent-menu" id="alternate-image-list">
+                        <a href="https://t.me/minios_news" target="_blank" rel="noopener noreferrer">
+                          <div className="t-grid">
+                            {[
+                              ['Debian', '10 · 11 · 12'],
+                              ['Devuan', '3 · 4 · 5 · 6'],
+                              ['Ubuntu', '18.04 · 20.04 · 22.04 · 24.04 · 26.04'],
+                            ].map(([name, versions]) => (
+                              <div className="t-group" key={name}>
+                                <div className="t-group-header">{name}</div>
+                                <div className="t-simple-desc">{versions}</div>
+                              </div>
+                            ))}
+                          </div>
+                          <span className="alternate-channel">
+                            {t('These builds are available only on the MiniOS Telegram channel')}
+                            <ExternalLink size={16} aria-hidden="true" />
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                  
+
                   {/* Companion project promo for Toolbox */}
                   {edition.name === 'Toolbox' && companion.url && (
                     <div className="phb-wrapper">
